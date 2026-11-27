@@ -1,0 +1,3 @@
+[submodule "ldoc-source"]
+	path = src-repo
+	url = https://github.com/lunarmodules/ldoc
