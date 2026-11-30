@@ -43,17 +43,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Prepare image tags
+        id: prep-tags
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            CLEAN_TAG="${GITHUB_REF_NAME#v}"
+            echo "tags=latest ${CLEAN_TAG}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=latest" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build image with Buildah
         id: build-image
-        uses: redhat-actions/buildah-build@v2
+        uses: redhat-actions/buildah-build@v3
         with:
           image: ${{ env.IMAGE_NAME }}
-          tags: latest ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          tags: ${{ steps.prep-tags.outputs.tags }}
           containerfiles: |
             ./Containerfile
 
       - name: Push to GHCR
-        uses: redhat-actions/push-to-registry@v2
+        uses: redhat-actions/push-to-registry@v3
         with:
           image: ${{ steps.build-image.outputs.image }}
           tags: ${{ steps.build-image.outputs.tags }}
