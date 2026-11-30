@@ -1,9 +1,9 @@
 ARG BASE="nickblah/luajit:2.1-luarocks-trixie"
 FROM ${BASE} AS builder
 
-RUN apt-get update && apt-get upgrade \
-    && apt-get -y install build-essential=12.12 git=1:2.47.3-0+deb13u1 \
-    --no-install-recommends
+RUN apt-get update && apt-get -y upgrade \
+    && apt-get -y --no-install-recommends \
+    install build-essential=12.12 git=1:2.47.3-0+deb13u1
 
 COPY ./src-repo/ /src
 WORKDIR /src
@@ -28,4 +28,4 @@ RUN ldoc --version
 
 WORKDIR /data
 
-ENTRYPOINT ["sh"]
+ENTRYPOINT ["/usr/local/bin/ldoc"]

@@ -3,14 +3,13 @@ name: Release and Build Container Image
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
   workflow_dispatch:
 env:
   REGISTRY: ghcr.io/that1guycolin
   IMAGE_NAME: ldoc-debian
 jobs:
   release:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -34,12 +33,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
       - name: Log in to GitHub Container Registry
         uses: redhat-actions/podman-login@v1
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build image with Buildah
         id: build-image
         uses: redhat-actions/buildah-build@v2
@@ -48,6 +51,7 @@ jobs:
           tags: latest ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           containerfiles: |
             ./Containerfile
+
       - name: Push to GHCR
         uses: redhat-actions/push-to-registry@v2
         with:
